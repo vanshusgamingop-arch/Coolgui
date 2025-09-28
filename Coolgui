@@ -1,0 +1,132 @@
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local LocalPlayer = Players.LocalPlayer
+local playerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- Game IDs
+local supportedGames = {
+    Forsaken = 18687417158,
+    GrowAGarden = 16084217308,
+    JustABaseplate = 9431494599
+}
+
+-- Detect Current Game
+local currentGame = "Unknown"
+for gameName, placeId in pairs(supportedGames) do
+    if game.PlaceId == placeId then
+        currentGame = gameName
+        break
+    end
+end
+
+-- Create Cool GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "C00lKiddGUI"
+screenGui.Parent = playerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 250, 0, 150)
+frame.Position = UDim2.new(0, 10, 0, 10)
+frame.BackgroundColor3 = Color3.new(1, 0, 0) -- c00lkidd red
+frame.BorderColor3 = Color3.new(0, 0, 0)
+frame.Parent = screenGui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 50)
+title.Text = "C00lKidd's Hackz v2.0 - " .. currentGame
+title.TextColor3 = Color3.new(1, 1, 1)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 20
+title.Parent = frame
+
+local stunButton = Instance.new("TextButton")
+stunButton.Size = UDim2.new(0, 100, 0, 40)
+stunButton.Position = UDim2.new(0, 75, 0, 60)
+stunButton.Text = currentGame == "GrowAGarden" and "Bloom Blast!" or "Stun Killer!"
+stunButton.BackgroundColor3 = Color3.new(0.2, 0, 0.5) -- Subspace purple
+stunButton.TextColor3 = Color3.new(1, 1, 1)
+stunButton.Parent = frame
+
+-- Set Custom Skybox (Game-Specific)
+local function setSkybox()
+    local sky = Instance.new("Sky")
+    sky.Name = "C00lKiddSky"
+    if currentGame == "Forsaken" then
+        sky.SkyboxBk = "http://www.roblox.com/asset/?id=1012890" -- Galaxy
+        sky.SkyboxDn = sky.SkyboxBk
+        sky.SkyboxFt = sky.SkyboxBk
+        sky.SkyboxLf = sky.SkyboxBk
+        sky.SkyboxRt = sky.SkyboxBk
+        sky.SkyboxUp = sky.SkyboxBk
+        sky.StarCount = 5000
+    elseif currentGame == "GrowAGarden" then
+        sky.SkyboxBk = "http://www.roblox.com/asset/?id=159685262" -- Nature green
+        sky.SkyboxDn = sky.SkyboxBk
+        sky.SkyboxFt = sky.SkyboxBk
+        sky.SkyboxLf = sky.SkyboxBk
+        sky.SkyboxRt = sky.SkyboxBk
+        sky.SkyboxUp = sky.SkyboxBk
+        sky.SunAngularSize = 15 -- Bright, sunny vibe
+    else -- Just A Baseplate
+        sky.SkyboxBk = "http://www.roblox.com/asset/?id=1012890" -- Starry void
+        sky.SkyboxDn = sky.SkyboxBk
+        sky.SkyboxFt = sky.SkyboxBk
+        sky.SkyboxLf = sky.SkyboxBk
+        sky.SkyboxRt = sky.SkyboxBk
+        sky.SkyboxUp = sky.SkyboxBk
+        sky.MoonAngularSize = 20 -- Big moon for open baseplate
+    end
+    sky.Parent = Lighting
+end
+setSkybox()
+
+-- Subspace Particle Effect (Game-Specific)
+local function addSubspaceEffect()
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        local particleEmitter = Instance.new("ParticleEmitter")
+        particleEmitter.Parent = LocalPlayer.Character.HumanoidRootPart
+        if currentGame == "GrowAGarden" then
+            particleEmitter.Texture = "http://www.roblox.com/asset/?id=243660364" -- Flower-like particles
+            particleEmitter.Size = NumberSequence.new(0.8, 0.4)
+            particleEmitter.Color = ColorSequence.new(Color3.new(0, 1, 0)) -- Green for plants
+        else
+            particleEmitter.Texture = "http://www.roblox.com/asset/?id=243660364" -- Purple glow
+            particleEmitter.Size = NumberSequence.new(1, 0.5)
+            particleEmitter.Color = ColorSequence.new(Color3.new(0.5, 0, 1)) -- Subspace purple
+        end
+        particleEmitter.Transparency = NumberSequence.new(0.5)
+        particleEmitter.Lifetime = NumberRange.new(1, 2)
+        particleEmitter.Rate = 50
+    end
+end
+
+-- Mock Stun Killer Effect (Game-Specific)
+stunButton.MouseButton1Click:Connect(function()
+    local flash = Instance.new("ColorCorrectionEffect")
+    flash.Parent = Lighting
+    if currentGame == "GrowAGarden" then
+        flash.TintColor = Color3.new(0, 1, 0) -- Green flash for garden
+    else
+        flash.TintColor = Color3.new(1, 0, 1) -- Purple for others
+    end
+    flash.Brightness = 0.5
+    game:GetService("Debris"):AddItem(flash, 0.5)
+
+    local sound = Instance.new("Sound")
+    sound.SoundId = currentGame == "GrowAGarden" and "rbxassetid://184689317" or "rbxassetid://184689317" -- Epic sound
+    sound.Volume = 1
+    sound.Parent = LocalPlayer.Character and LocalPlayer.Character.HumanoidRootPart or workspace
+    sound:Play()
+    game:GetService("Debris"):AddItem(sound, 2)
+
+    print(currentGame == "GrowAGarden" and "Plants bloomed with c00lkidd style!" or "Killer 'stunned' with c00lkidd vibes!")
+end)
+
+-- Apply Subspace effect on character spawn
+LocalPlayer.CharacterAdded:Connect(addSubspaceEffect)
+if LocalPlayer.Character then
+    addSubspaceEffect()
+end
+
+print("C00lKidd's CoolGUI v2.0 Loaded for " .. currentGame .. " - Subspace vibes on!")
